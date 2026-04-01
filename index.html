@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Time is Money - Value & Impact Calculator</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #0f172a; /* Dark Blue Slate */
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.4);
+      --accent: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 20px;
+      font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      padding: 30px 15px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background-image: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    .header { text-align: center; margin-bottom: 40px; animation: fadeIn 0.8s ease; }
+    .header h1 { font-size: clamp(28px, 6vw, 42px); font-weight: 800; background: linear-gradient(to right, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header p { color: var(--text-muted); font-size: 16px; margin-top: 8px; font-weight: 500; }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 4px;
+    }
+    .card.setup::before { background: linear-gradient(to right, #3b82f6, #2dd4bf); }
+    .card.loss::before { background: linear-gradient(to right, #ef4444, #f59e0b); }
+    .card.impact { grid-column: 1 / -1; }
+    .card.impact::before { background: linear-gradient(to right, #8b5cf6, #ec4899); }
+
+    .section-title {
+      font-size: 20px; font-weight: 700; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; color: var(--text-muted); margin-bottom: 8px; }
+    .input-group label span.val-display { color: var(--primary); font-weight: 700; font-size: 16px; }
+    
+    input[type="number"] {
+      width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--card-border);
+      background: #0f172a; color: #fff; font-size: 18px; font-weight: 600; outline: none; transition: 0.3s;
+      font-family: inherit; margin-bottom: 10px;
+    }
+    input[type="number"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none; width: 100%; background: transparent; margin: 10px 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
+      background: var(--primary); cursor: pointer; margin-top: -8px; box-shadow: 0 0 10px var(--primary-glow);
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      width: 100%; height: 6px; cursor: pointer; background: var(--card-border); border-radius: 5px;
+    }
+
+    .value-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px;
+    }
+    .val-box {
+      background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border);
+      padding: 15px; border-radius: 12px; text-align: center; transition: 0.3s;
+    }
+    .val-box:hover { transform: translateY(-3px); background: #0f172a; }
+    .val-box.full { grid-column: 1 / -1; }
+    
+    .val-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 5px; }
+    .val-amount { font-size: 22px; font-weight: 800; }
+    
+    .text-green { color: var(--success); }
+    .text-red { color: var(--danger); }
+    .text-accent { color: var(--accent); }
+
+    /* Impact Section */
+    .impact-box {
+      background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 25px; border-radius: 15px; text-align: center; margin-top: 15px;
+    }
+    .impact-text { font-size: 18px; line-height: 1.6; font-weight: 500; }
+    .highlight { font-size: 22px; font-weight: 800; color: #f472b6; background: rgba(244,114,182,0.1); padding: 2px 10px; border-radius: 6px; }
+
+    .quote {
+      text-align: center; margin-top: 40px; font-size: 15px; color: var(--text-muted); font-style: italic;
+    }
+
+    .footer-credit {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .footer-credit span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+      .grid-container { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>⏱️ Value of Time</h1>
+      <p>জেনে নিন আপনার জীবনের প্রতিটি সেকেন্ডের আসল আর্থিক মূল্য</p>
+    </div>
+
+    <div class="grid-container">
+      
+      <div class="card setup">
+        <div class="section-title"><span style="font-size: 24px;">💰</span> আপনার ইনকাম সেটআপ</div>
+        
+        <div class="input-group">
+          <label>মাসিক আয় (টাকা)</label>
+          <input type="number" id="income" value="50000" />
+        </div>
+
+        <div class="input-group">
+          <label>মাসে কর্মদিবস (দিন) <span class="val-display" id="days-val">22</span></label>
+          <input type="range" id="days" min="1" max="31" value="22" />
+        </div>
+
+        <div class="input-group">
+          <label>দৈনিক কর্মঘণ্টা (ঘণ্টা) <span class="val-display" id="hours-val">8</span></label>
+          <input type="range" id="hours" min="1" max="16" value="8" />
+        </div>
+
+        <div class="value-grid">
+          <div class="val-box full" style="border-color: rgba(16, 185, 129, 0.3);">
+            <div class="val-label">প্রতি ঘণ্টার মূল্য</div>
+            <div class="val-amount text-green" id="val-hour">0.00 ৳</div>
+          </div>
+          <div class="val-box">
+            <div class="val-label">মিনিটের মূল্য</div>
+            <div class="val-amount text-green" id="val-minute" style="font-size: 18px;">0.00 ৳</div>
+          </div>
+          <div class="val-box">
+            <div class="val-label">সেকেন্ডের মূল্য</div>
+            <div class="val-amount text-green" id="val-second" style="font-size: 18px;">0.00 ৳</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card loss">
+        <div class="section-title"><span style="font-size: 24px;">📉</span> সময়ের অপচয় ও ক্ষতি</div>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+          প্রতিদিন ট্রাফিক জ্যাম বা অকারণে আপনার কতটুকু সময় নষ্ট হয়? স্লাইডার টেনে নির্ধারণ করুন:
+        </p>
+
+        <div class="input-group">
+          <label>নষ্ট হওয়া সময় (ঘণ্টা) <span class="val-display text-red" id="wasted-hours-val">0</span></label>
+          <input type="range" id="wasted-hours" min="0" max="12" value="0" />
+        </div>
+
+        <div class="input-group">
+          <label>নষ্ট হওয়া সময় (মিনিট) <span class="val-display text-red" id="wasted-mins-val">20</span></label>
+          <input type="range" id="wasted-mins" min="0" max="59" value="20" />
+        </div>
+
+        <div class="value-grid">
+          <div class="val-box">
+            <div class="val-label">আজকের ক্ষতি</div>
+            <div class="val-amount text-red" id="loss-today" style="font-size: 18px;">0.00 ৳</div>
+          </div>
+          <div class="val-box">
+            <div class="val-label">মাসে ক্ষতি</div>
+            <div class="val-amount text-red" id="loss-month" style="font-size: 18px;">0.00 ৳</div>
+          </div>
+          <div class="val-box full" style="border-color: rgba(239, 68, 68, 0.3);">
+            <div class="val-label">বছরে মোট আর্থিক ক্ষতি</div>
+            <div class="val-amount text-red" id="loss-year" style="font-size: 28px;">0.00 ৳</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card impact">
+        <div class="section-title"><span style="font-size: 24px;">👁️</span> রিয়েলিটি চেক (Reality Check)</div>
+        
+        <div class="grid-container" style="gap: 15px;">
+          <div class="impact-box">
+            <div style="font-size: 30px; margin-bottom: 10px;">🛍️</div>
+            <div class="val-label" style="color: #cbd5e1;">এই নষ্ট হওয়া টাকা দিয়ে আপনি যা করতে পারতেন:</div>
+            <div class="impact-text" id="eye-opener-text">হিসাব করা হচ্ছে...</div>
+          </div>
+
+          <div class="impact-box" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3);">
+            <div style="font-size: 30px; margin-bottom: 10px;">⏳</div>
+            <div class="val-label" style="color: #cbd5e1;">জীবনের কত বড় অংশ হারাচ্ছেন?</div>
+            <div class="impact-text">
+              এভাবে চলতে থাকলে আগামী ৪০ বছরে আপনার জীবন থেকে স্রেফ <br>
+              <span class="highlight" id="life-lost" style="color: #fbbf24; background: rgba(251,191,36,0.1);">০ বছর</span> <br>হারিয়ে যাবে!
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="quote">
+      "Lost time is never found again." — Benjamin Franklin
+    </div>
+    
+    <div class="footer-credit">
+      Created by <span>Md. Zahid Hasan</span>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (num) => {
+      if (!isFinite(num)) return '0';
+      return Number(Math.round(num)).toLocaleString('en-BD');
+    };
+
+    const fmtDec = (num) => {
+      if (!isFinite(num)) return '0.00';
+      return Number(num).toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    function calculateTimeValue() {
+      // Inputs
+      const income = parseFloat(document.getElementById('income').value) || 0;
+      const days = parseFloat(document.getElementById('days').value) || 0;
+      const hours = parseFloat(document.getElementById('hours').value) || 0;
+      
+      const wastedHours = parseFloat(document.getElementById('wasted-hours').value) || 0;
+      const wastedMins = parseFloat(document.getElementById('wasted-mins').value) || 0;
+
+      // Update Slider Display Values
+      document.getElementById('days-val').innerText = days;
+      document.getElementById('hours-val').innerText = hours;
+      document.getElementById('wasted-hours-val').innerText = wastedHours;
+      document.getElementById('wasted-mins-val').innerText = wastedMins;
+
+      // Calculations - Base Value
+      const totalMinutesPerMonth = days * hours * 60;
+      let perMinute = 0, perHour = 0, perSecond = 0;
+
+      if (totalMinutesPerMonth > 0) {
+        perMinute = income / totalMinutesPerMonth;
+        perHour = perMinute * 60;
+        perSecond = perMinute / 60;
+      }
+
+      document.getElementById('val-hour').innerText = fmtDec(perHour) + ' ৳';
+      document.getElementById('val-minute').innerText = fmtDec(perMinute) + ' ৳';
+      document.getElementById('val-second').innerText = fmtDec(perSecond) + ' ৳';
+
+      // Calculations - Losses
+      const totalWastedMinsDaily = (wastedHours * 60) + wastedMins;
+      const lossToday = totalWastedMinsDaily * perMinute;
+      const lossMonth = lossToday * days; // Loss only on working days
+      const lossYear = lossMonth * 12;
+
+      document.getElementById('loss-today').innerText = fmt(lossToday) + ' ৳';
+      document.getElementById('loss-month').innerText = fmt(lossMonth) + ' ৳';
+      document.getElementById('loss-year').innerText = fmt(lossYear) + ' ৳';
+
+      // Reality Check Logic (Money)
+      let eyeOpener = "";
+      if (lossYear === 0) {
+        eyeOpener = "অসাধারণ! আপনি সময়ের সঠিক ব্যবহার করছেন।";
+      } else if (lossYear < 5000) {
+        eyeOpener = `বছরে <span class="highlight text-accent">৳${fmt(lossYear)}</span> দিয়ে আপনি সুন্দর কিছু <br>বই কিনতে পারতেন বা ভালো রেস্টুরেন্টে খেতে পারতেন।`;
+      } else if (lossYear < 20000) {
+        eyeOpener = `বছরে <span class="highlight text-accent">৳${fmt(lossYear)}</span> দিয়ে আপনি ফ্যামিলি নিয়ে একটি সুন্দর <br>ট্যুর দিতে পারতেন অথবা স্কিল ডেভেলপমেন্ট কোর্স করতে পারতেন।`;
+      } else if (lossYear < 50000) {
+        eyeOpener = `বছরে <span class="highlight text-accent">৳${fmt(lossYear)}</span> দিয়ে আপনি একটি দারুন <br>স্মার্টফোন বা ভালো মানের গ্যাজেট কিনতে পারতেন।`;
+      } else if (lossYear < 150000) {
+        eyeOpener = `বছরে <span class="highlight text-accent">৳${fmt(lossYear)}</span> দিয়ে আপনি একটি ফ্ল্যাগশিপ ফোন, ম্যাকবুক বা <br>নতুন একটি বাইক কিনতে পারতেন!`;
+      } else if (lossYear < 500000) {
+        eyeOpener = `বছরে <span class="highlight text-accent">৳${fmt(lossYear)}</span> দিয়ে আপনি শেয়ার বাজারে বড় বিনিয়োগ, <br>জমি কেনা বা চমৎকার একটি ব্যবসা শুরু করতে পারতেন!`;
+      } else {
+        eyeOpener = `বছরে <span class="highlight text-accent">৳${fmt(lossYear)}</span> দিয়ে আপনি একটি নতুন গাড়ি কিনতে বা <br>ফ্ল্যাটের ডাউনপেমেন্ট দিতে পারতেন!`;
+      }
+      document.getElementById('eye-opener-text').innerHTML = eyeOpener;
+
+      // Reality Check Logic (Life Span)
+      // Wasted mins per day * 365 days * 40 years = Total wasted mins in 40 years
+      const wastedMinsLife = totalWastedMinsDaily * 365 * 40; 
+      const wastedYearsLife = (wastedMinsLife / 60 / 24 / 365).toFixed(1);
+      
+      document.getElementById('life-lost').innerText = wastedYearsLife + ' বছর';
+    }
+
+    // Add Event Listeners
+    const inputs = ['income', 'days', 'hours', 'wasted-hours', 'wasted-mins'];
+    inputs.forEach(id => {
+      document.getElementById(id).addEventListener('input', calculateTimeValue);
+    });
+
+    // Initial load
+    calculateTimeValue();
+  </script>
+</body>
+</html>
